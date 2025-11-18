@@ -1,0 +1,30 @@
+export const INDUSTRIES = [
+  'Technology',
+  'Healthcare',
+  'Finance',
+  'Retail',
+  'Manufacturing',
+  'Education',
+  'Real Estate',
+  'Automotive',
+  'Other',
+  'All',
+];
+
+export const INITIAL_CASE_STUDY_DATA = {
+  id: '',
+  companyName: '',
+  client: '',
+  dateCompleted: '',
+  industry: 'Technology',
+  customIndustry: '',
+  challenge: '',
+  solution: '',
+  results: '',
+  takeaways: '',
+  images: [],
+  generatedTitle: 'Case Study Preview',
+  generatedChallenge: 'The challenge will be generated here.',
+  generatedSolution: 'The solution will be generated here.',
+  generatedResults: 'The results will be generated here.',
+};

@@ -14,16 +14,28 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum SpaceRole {
+  ADMIN
+  USER
+}
+
 model User {
   id       String @id @default(cuid())
   email    String @unique
-  password String
+  password String?
 
   spacesOwned Space[]           @relation("SpacesOwned")
   memberships SpaceMembership[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  name          String
+  emailVerified Boolean   @default(false)
+  image         String?
+  sessions      Session[]
+  accounts      Account[]
+
+  @@map("user")
 }
 
 model Space {
@@ -49,6 +61,8 @@ model SpaceMembership {
 
   space   Space  @relation(fields: [spaceId], references: [id])
   spaceId String
+
+  role SpaceRole @default(USER)
 
   @@unique([userId, spaceId])
 }
@@ -89,4 +103,49 @@ model CaseStudyImage {
   section String // 'challenge' | 'solution' | 'results'
 
   createdAt DateTime @default(now())
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now()) @updatedAt
+
+  @@map("verification")
 }

@@ -1,0 +1,11 @@
+# Local development: http://localhost or http://127.0.0.1
+localhost, 127.0.0.1 {
+  encode gzip
+  reverse_proxy app:3000
+}
+
+# Production: edhways.me and www.edhways.me (on EC2)
+edhways.me, www.edhways.me {
+  encode gzip
+  reverse_proxy app:3000
+}
