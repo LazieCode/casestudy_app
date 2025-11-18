@@ -1,0 +1,92 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id       String @id @default(cuid())
+  email    String @unique
+  password String
+
+  spacesOwned Space[]           @relation("SpacesOwned")
+  memberships SpaceMembership[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Space {
+  id        String @id @default(cuid())
+  name      String
+  spaceCode String @unique
+
+  owner   User   @relation("SpacesOwned", fields: [ownerId], references: [id])
+  ownerId String
+
+  memberships SpaceMembership[]
+  caseStudies CaseStudy[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SpaceMembership {
+  id String @id @default(cuid())
+
+  user   User   @relation(fields: [userId], references: [id])
+  userId String
+
+  space   Space  @relation(fields: [spaceId], references: [id])
+  spaceId String
+
+  @@unique([userId, spaceId])
+}
+
+model CaseStudy {
+  id      String @id @default(cuid())
+  space   Space  @relation(fields: [spaceId], references: [id])
+  spaceId String
+
+  companyName    String
+  client         String
+  dateCompleted  String
+  industry       String
+  customIndustry String
+  challenge      String
+  solution       String
+  results        String
+  takeaways      String
+
+  generatedTitle     String
+  generatedChallenge String
+  generatedSolution  String
+  generatedResults   String
+
+  images CaseStudyImage[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model CaseStudyImage {
+  id          String    @id @default(cuid())
+  caseStudy   CaseStudy @relation(fields: [caseStudyId], references: [id])
+  caseStudyId String
+
+  src     String
+  caption String
+  section String // 'challenge' | 'solution' | 'results'
+
+  createdAt DateTime @default(now())
+}
